@@ -37,23 +37,6 @@ export function sideSlots(
     },
   );
 }
-// Keep the displayed grid stable while empty slots remain; add a row only when a side needs one.
-export function seatingBoardRows(plan: SeatingPlan) {
-  let rows = Math.max(2, ...plan.tables.filter(hasTableSlot).map((table) => table.row ?? 1));
-  for (const side of ["BRIDE", "GROOM"] as const) {
-    const width = side === "BRIDE" ? (plan.brideTablesPerRow ?? 2) : (plan.groomTablesPerRow ?? 2);
-    const used = new Set(
-      plan.tables
-        .filter((table) => table.side === side && hasTableSlot(table))
-        .map((table) => `${table.row}:${table.column}`),
-    );
-    const firstFree = Array.from({ length: 100 * width }, (_, index) => index).find(
-      (index) => !used.has(`${Math.floor(index / width) + 1}:${(index % width) + 1}`),
-    );
-    if (firstFree !== undefined) rows = Math.max(rows, Math.floor(firstFree / width) + 1);
-  }
-  return Math.min(100, rows);
-}
 export function validSlotMove(
   source: SeatingTable,
   side: SeatingSide,
